@@ -31,6 +31,13 @@
 | `sw.js` | 오프라인 캐시 서비스 워커 |
 | `icons/` | 앱 아이콘 (180/192/512, maskable) |
 
+## 배포 메모
+
+- GitHub Pages 게시 소스: `gh-pages` 브랜치 `/(root)` (Pickle의 GitHub 연결에 Pages 설정 권한이 없어, `gh-pages` 브랜치를 만들어 자동 게시되게 했습니다)
+- 코드를 고친 뒤 배포할 때는 `main`과 `gh-pages` 두 브랜치에 모두 푸시하면 됩니다:
+  `git push origin main && git push origin main:gh-pages`
+- 저장소 Settings → Pages에서 Source를 `main /(root)`로 바꿔도 그대로 동작합니다.
+
 ## 데이터 백업
 
 앱 우측 상단 **⋯ → 설정 · 백업**에서 JSON으로 내보낼 수 있습니다.

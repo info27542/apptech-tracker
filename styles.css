@@ -36,6 +36,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 h1, h2, h3, p { margin: 0; }
 b { font-weight: 700; }
 select, input { font: inherit; }
+::-webkit-scrollbar { width: 0; height: 0; }
 .hidden { display: none !important; }
 
 .app {
