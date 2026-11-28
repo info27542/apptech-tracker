@@ -304,6 +304,11 @@ select, input { font: inherit; }
   inset: 0;
   display: grid;
   place-items: center;
+  line-height: 1;
+}
+.ring-pct span {
+  display: inline-flex;
+  align-items: baseline;
   font-size: 18.5px;
   font-weight: 800;
   letter-spacing: -.03em;

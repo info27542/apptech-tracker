@@ -163,7 +163,7 @@
     return '<button type="button" class="card' + (ready ? " is-ready" : "") + '" data-id="' + esc(it.id) + '" ' +
       'aria-label="' + esc(it.name) + " 상세 열기, 달성률 " + pctText(r) + ", " + fmt(it.current) + " / " + fmt(it.target) + '">' +
       '<span class="ring">' + ringSVG(r, color, 9) +
-        '<b class="ring-pct">' + pctSmall(r) + "<small>%</small></b></span>" +
+        '<b class="ring-pct"><span>' + pctSmall(r) + "<small>%</small></span></b></span>" +
       '<span class="card-name">' + esc(it.name) + "</span>" +
       '<span class="card-amt"><b>' + fmt(it.current) + "</b> / " + fmt(it.target) + "</span>" +
       '<span class="card-foot">' +
