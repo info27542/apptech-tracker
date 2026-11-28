@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>앱테크 트래커</title>
+<meta name="description" content="내 앱테크 모금 현황과 출금 가능 여부를 한눈에 관리하는 앱">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="앱테크">
+<meta name="theme-color" content="#6366f1">
+<meta name="color-scheme" content="light">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <path d="M4 19V13"/><path d="M10 19V9"/><path d="M16 19V5"/><path d="M21 19H3"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1>앱테크 트래커</h1>
+        <p>모은 금액과 출금 시점을 한눈에</p>
+      </div>
+    </div>
+    <button class="icon-btn" id="btnSettings" aria-label="설정 및 백업">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
+        <circle cx="12" cy="5" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="12" cy="19" r="1.9"/>
+      </svg>
+    </button>
+  </header>
+
+  <main>
+    <section class="summary" aria-label="전체 요약">
+      <div class="summary-top">
+        <span class="summary-label">총 모은 금액</span>
+        <strong class="summary-total" id="sumTotal">0원</strong>
+      </div>
+      <div class="summary-bar"><i id="sumBar" style="width:0%"></i></div>
+      <div class="summary-grid">
+        <div class="stat">
+          <span class="stat-label">등록 앱테크</span>
+          <span class="stat-value"><b id="sumCount">0</b>개</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">출금 가능</span>
+          <span class="stat-value"><b id="sumReady">0</b>개</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">총 출금 기준</span>
+          <span class="stat-value"><b id="sumTarget">0원</b></span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">평균 달성률</span>
+          <span class="stat-value"><b id="sumRate">0%</b></span>
+        </div>
+      </div>
+    </section>
+
+    <div class="controls">
+      <div class="chips" role="tablist" aria-label="목록 필터">
+        <button class="chip" role="tab" data-filter="all">전체</button>
+        <button class="chip" role="tab" data-filter="ready">✅ 출금 가능</button>
+        <button class="chip" role="tab" data-filter="saving">모으는 중</button>
+      </div>
+      <label class="sort-wrap" aria-label="정렬 기준">
+        <select id="sortSelect">
+          <option value="rate">달성률 높은 순</option>
+          <option value="recent">등록순</option>
+        </select>
+        <svg class="sort-chevron" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </label>
+    </div>
+
+    <div id="exampleBanner" class="notice hidden">
+      <span>처음이라면 감을 잡을 수 있게 <b id="exampleBannerCount">예시 3개</b>를 넣어 뒀어요.</span>
+      <button type="button" id="btnClearExamplesInline">지우기</button>
+    </div>
+
+    <div id="list" class="list" aria-live="polite"></div>
+  </main>
+</div>
+
+<button class="fab" id="btnAdd" aria-label="앱테크 추가">
+  <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+</button>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- 추가 / 수정 시트 -->
+<div class="sheet-wrap" id="editSheet" aria-hidden="true">
+  <div class="sheet-backdrop" data-close="editSheet"></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="editTitle">
+    <div class="sheet-grab"></div>
+    <div class="sheet-head">
+      <h2 id="editTitle">앱테크 추가</h2>
+      <button class="icon-btn close-btn" data-close="editSheet" aria-label="닫기">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <form id="editForm" autocomplete="off">
+      <input type="hidden" id="fId">
+      <label class="field">
+        <span>앱테크 이름 <em>*</em></span>
+        <input type="text" id="fName" placeholder="예) 캐시워크" maxlength="40" required>
+      </label>
+      <div class="field-row">
+        <label class="field">
+          <span>현재 금액 (원)</span>
+          <input type="text" id="fCurrent" inputmode="numeric" placeholder="0">
+        </label>
+        <label class="field">
+          <span>출금 기준 (원) <em>*</em></span>
+          <input type="text" id="fTarget" inputmode="numeric" placeholder="5,000">
+        </label>
+      </div>
+      <label class="field">
+        <span>메모 <i>(출금 조건·수단)</i></span>
+        <input type="text" id="fMemo" placeholder="예) 5,000원부터 계좌 출금" maxlength="60">
+      </label>
+      <div class="field">
+        <span>카드 색상</span>
+        <div class="swatches" id="swatches"></div>
+      </div>
+      <div class="sheet-actions">
+        <button type="button" class="btn btn-danger-ghost" id="btnDelete">삭제</button>
+        <button type="submit" class="btn btn-primary">저장</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 출금 처리 시트 -->
+<div class="sheet-wrap" id="withdrawSheet" aria-hidden="true">
+  <div class="sheet-backdrop" data-close="withdrawSheet"></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="wdTitle">
+    <div class="sheet-grab"></div>
+    <div class="sheet-head">
+      <h2 id="wdTitle">출금 완료 처리</h2>
+      <button class="icon-btn close-btn" data-close="withdrawSheet" aria-label="닫기">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <p class="sheet-desc" id="wdDesc">현재 금액을 어떻게 처리할까요?</p>
+    <div class="wd-info">
+      <div><span>현재 금액</span><b id="wdCurrent">0원</b></div>
+      <div><span>출금 기준</span><b id="wdTarget">0원</b></div>
+    </div>
+    <div class="sheet-actions col">
+      <button type="button" class="btn btn-primary" id="wdReset">전액 출금 · 0원으로 초기화</button>
+      <button type="button" class="btn btn-soft" id="wdPartial">출금 기준 금액만 차감</button>
+      <button type="button" class="btn btn-ghost" data-close="withdrawSheet">취소</button>
+    </div>
+  </div>
+</div>
+
+<!-- 설정 / 백업 시트 -->
+<div class="sheet-wrap" id="settingsSheet" aria-hidden="true">
+  <div class="sheet-backdrop" data-close="settingsSheet"></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+    <div class="sheet-grab"></div>
+    <div class="sheet-head">
+      <h2 id="setTitle">설정 · 백업</h2>
+      <button class="icon-btn close-btn" data-close="settingsSheet" aria-label="닫기">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="setting-group">
+      <button type="button" class="setting-item" id="btnClearExamples">
+        <span>
+          <b>예시 데이터 지우기</b>
+          <small id="exampleCount">예시 3개</small>
+        </span>
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+      </button>
+      <button type="button" class="setting-item" id="btnExportFile">
+        <span><b>JSON 파일로 내보내기</b><small>아이폰 파일 앱에 백업 저장</small></span>
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>
+      </button>
+      <button type="button" class="setting-item" id="btnExportClip">
+        <span><b>JSON 복사하기</b><small>클립보드에 복사해 두기</small></span>
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg>
+      </button>
+      <button type="button" class="setting-item" id="btnImport">
+        <span><b>JSON 불러오기</b><small>백업 파일로 목록 복원</small></span>
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 16V5M7 9l5-5 5 5M5 20h14"/></svg>
+      </button>
+      <input type="file" id="fileInput" accept="application/json,.json" hidden>
+    </div>
+    <p class="setting-note">모든 기록은 이 아이폰 브라우저(localStorage)에만 저장되고 서버로 보내지 않아요. 브라우저 데이터를 지우면 사라지니 가끔 JSON으로 백업해 두세요.</p>
+  </div>
+</div>
+
+<!-- 확인 시트 -->
+<div class="sheet-wrap" id="confirmSheet" aria-hidden="true">
+  <div class="sheet-backdrop" data-close="confirmSheet"></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="cfTitle">
+    <div class="sheet-grab"></div>
+    <div class="sheet-head">
+      <h2 id="cfTitle">확인</h2>
+    </div>
+    <p class="sheet-desc" id="cfDesc"></p>
+    <div class="sheet-actions">
+      <button type="button" class="btn btn-ghost" data-close="confirmSheet">취소</button>
+      <button type="button" class="btn btn-primary" id="cfOk">확인</button>
+    </div>
+  </div>
+</div>
+
+<noscript><p style="padding:24px;text-align:center">이 앱을 쓰려면 자바스크립트를 켜 주세요.</p></noscript>
+<script src="app.js"></script>
+</body>
+</html>
