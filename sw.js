@@ -1,5 +1,5 @@
 /* 앱테크 트래커 서비스 워커 — 네트워크 우선, 오프라인일 때 캐시 사용 */
-var CACHE = "apptech-tracker-v1";
+var CACHE = "apptech-tracker-v2";
 var ASSETS = [
   "./",
   "index.html",

@@ -9,11 +9,13 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="앱테크">
-<meta name="theme-color" content="#6366f1">
+<meta name="theme-color" content="#F7F7FB">
 <meta name="color-scheme" content="light">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -31,43 +33,28 @@
       </div>
     </div>
     <button class="icon-btn" id="btnSettings" aria-label="설정 및 백업">
-      <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
-        <circle cx="12" cy="5" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="12" cy="19" r="1.9"/>
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.56V21a2 2 0 1 1-4 0v-.11a1.7 1.7 0 0 0-1.11-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1H3a2 2 0 1 1 0-4h.11a1.7 1.7 0 0 0 1.56-1.11 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.08a1.7 1.7 0 0 0 1-1.56V3a2 2 0 1 1 4 0v.11a1.7 1.7 0 0 0 1 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.08a1.7 1.7 0 0 0 1.56 1H21a2 2 0 1 1 0 4h-.11a1.7 1.7 0 0 0-1.49 1z"/>
       </svg>
     </button>
   </header>
 
   <main>
-    <section class="summary" aria-label="전체 요약">
-      <div class="summary-top">
-        <span class="summary-label">총 모은 금액</span>
-        <strong class="summary-total" id="sumTotal">0원</strong>
-      </div>
-      <div class="summary-bar"><i id="sumBar" style="width:0%"></i></div>
-      <div class="summary-grid">
-        <div class="stat">
-          <span class="stat-label">등록 앱테크</span>
-          <span class="stat-value"><b id="sumCount">0</b>개</span>
-        </div>
-        <div class="stat">
-          <span class="stat-label">출금 가능</span>
-          <span class="stat-value"><b id="sumReady">0</b>개</span>
-        </div>
-        <div class="stat">
-          <span class="stat-label">총 출금 기준</span>
-          <span class="stat-value"><b id="sumTarget">0원</b></span>
-        </div>
-        <div class="stat">
-          <span class="stat-label">평균 달성률</span>
-          <span class="stat-value"><b id="sumRate">0%</b></span>
-        </div>
+    <section class="hero" aria-label="전체 요약">
+      <p class="hero-label">총 모은 금액</p>
+      <strong class="hero-total" id="hTotal">0원</strong>
+      <div class="hero-bar"><i id="hBar" style="width:0%"></i></div>
+      <p class="hero-meta" id="hMeta">현재 0원 / 총 목표 0원 · 평균 달성률 0%</p>
+      <div class="hero-tags">
+        <span id="hCount">0개 등록</span>
+        <span id="hReady">0개 출금 가능</span>
       </div>
     </section>
 
     <div class="controls">
       <div class="chips" role="tablist" aria-label="목록 필터">
         <button class="chip" role="tab" data-filter="all">전체</button>
-        <button class="chip" role="tab" data-filter="ready">✅ 출금 가능</button>
+        <button class="chip" role="tab" data-filter="ready">출금 가능</button>
         <button class="chip" role="tab" data-filter="saving">모으는 중</button>
       </div>
       <label class="sort-wrap" aria-label="정렬 기준">
@@ -84,15 +71,26 @@
       <button type="button" id="btnClearExamplesInline">지우기</button>
     </div>
 
-    <div id="list" class="list" aria-live="polite"></div>
+    <div id="list" class="grid" aria-live="polite"></div>
   </main>
 </div>
 
-<button class="fab" id="btnAdd" aria-label="앱테크 추가">
-  <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-</button>
-
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- 상세 시트 -->
+<div class="sheet-wrap" id="detailSheet" aria-hidden="true">
+  <div class="sheet-backdrop" data-close="detailSheet"></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dtTitle">
+    <div class="sheet-grab"></div>
+    <div class="sheet-head">
+      <h2 id="dtTitle">상세</h2>
+      <button class="icon-btn close-btn" data-close="detailSheet" aria-label="닫기">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div id="detailBody"></div>
+  </div>
+</div>
 
 <!-- 추가 / 수정 시트 -->
 <div class="sheet-wrap" id="editSheet" aria-hidden="true">
@@ -102,7 +100,7 @@
     <div class="sheet-head">
       <h2 id="editTitle">앱테크 추가</h2>
       <button class="icon-btn close-btn" data-close="editSheet" aria-label="닫기">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
     </div>
     <form id="editForm" autocomplete="off">
@@ -145,7 +143,7 @@
     <div class="sheet-head">
       <h2 id="wdTitle">출금 완료 처리</h2>
       <button class="icon-btn close-btn" data-close="withdrawSheet" aria-label="닫기">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
     </div>
     <p class="sheet-desc" id="wdDesc">현재 금액을 어떻게 처리할까요?</p>
@@ -169,7 +167,7 @@
     <div class="sheet-head">
       <h2 id="setTitle">설정 · 백업</h2>
       <button class="icon-btn close-btn" data-close="settingsSheet" aria-label="닫기">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
     </div>
     <div class="setting-group">
